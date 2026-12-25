@@ -48,7 +48,7 @@ python observe.py artifacts\study-local
 
 Each run needs a new output directory name. One QEMU process runs at a time. The runner stops before the main study if the pilot fails. An unresolved main run remains in the table and sets a nonzero exit code. Use `python repeat_pairs.py artifacts/study-local artifacts/recheck-local` to repeat affected pairs while the matching local snapshots still exist. Snapshot hashes can differ across rebuilds because signatures and keys can change.
 
-The SDK version is v5.5.2, the compiler is Espressif GCC 14.2.0 (20251107), CMake is 3.30.2, Ninja is 1.12.1, esptool is 4.14.0, psutil is 7.2.2 and Espressif QEMU is 9.2.2 (20250817). [Study details](docs/study.md) explain the reset workaround and measurement limits. The [CI workflow](.github/workflows/ci.yml) defines host verification, offline replay and a six-case emulator smoke job. Remote execution has not been verified.
+The SDK version is v5.5.2, the compiler is Espressif GCC 14.2.0 (20251107), CMake is 3.30.2, Ninja is 1.12.1, esptool is 4.14.0, psutil is 7.2.2 and Espressif QEMU is 9.2.2 (20250817). [Study details](docs/study.md) explain the reset workaround and measurement limits. The [CI workflow](.github/workflows/ci.yml) defines host verification, offline replay and a six-case emulator smoke job. [View the latest GitHub Actions runs](https://github.com/AzfarNajam/firmware-update-verification-lab/actions/workflows/ci.yml).
 
 The captioned video and PDF can be rebuilt on Windows with `python tools/walkthrough.py` and `python tools/timeline.py` using Pillow, imageio-ffmpeg and ReportLab. They use the saved study logs.
 
