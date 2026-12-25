@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse counter | Firmware update lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ef;color:#122f40;font:17px/1.5 system-ui,sans-serif}
+main{width:min(980px,94%);margin:4vh auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,b,label{font:700 13px ui-monospace,Consolas,monospace;letter-spacing:1.3px}small,a{color:#006e63}
+h1{font-size:clamp(31px,5vw,51px);line-height:1.1;letter-spacing:-.04em;margin:28px 0 12px}p{margin:0 0 20px}
+button,select{font:600 16px system-ui;padding:12px 16px;border:1px solid #82969b;color:inherit;background:white;border-radius:8px;cursor:pointer}
+button:hover,select:hover{border-color:#00867c;box-shadow:0 0 0 2px #38d3be44}#run{background:#08766d;color:white;border:1px solid #08766d}
+section{margin:24px 0;padding:clamp(18px,4vw,36px);border-radius:18px;background:#102d3e;color:white}
+section small{color:#9edfd4}strong{font-size:clamp(40px,7vw,72px);line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+#graph{display:grid;grid-template-columns:repeat(20,1fr);gap:6px;margin:27px 0 20px}
+i{border-radius:3px;height:20px;background:#395267}i.ok{background:#59d5be}i.lost{background:repeating-linear-gradient(45deg,#fba88b 0 5px,#be6549 5px 8px)}
+#led{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #c9d4d2;border-radius:14px;background:white}
+article{padding:22px}article+article{border-left:1px solid #c9d4d2}h2{font-size:23px;margin:9px 0}article p{margin-bottom:10px}
+footer{font-size:14px;margin:20px 0;color:#455f6b}a{font-weight:600}select{max-width:100%}
+@media(max-width:640px){.grid{grid-template-columns:1fr}article+article{border:0;border-top:1px solid #c9d4d2}#graph{grid-template-columns:repeat(10,1fr)}i{height:12px}.row{gap:9px}button{padding:10px}section small{font-size:11px}}
+</style></head>
+<body><main>
+<header><small>FIRMWARE UPDATE LAB &nbsp; / &nbsp; APPLICATION MODEL</small><a href="walkthrough.mp4">Watch the 90-second replay</a></header>
+<h1>Can you trust this reading?</h1>
+<p>Choose a candidate and send it synthetic pulses. Each stripe marks a reading it missed.</p>
+<div class="row"><select id="fault" aria-label="Candidate behavior">
+<option value="healthy">Healthy candidate</option><option value="silent" selected>Lose every tenth pulse</option>
+<option value="delayed">Start losing pulses after 50</option></select>
+<div><button id="clear">Clear</button> <button id="one">+1 pulse</button> <button id="run">Run 100</button></div></div>
+<section aria-live="polite">
+<div class="row"><div><small>GENERATED</small><strong id="sent"></strong></div><div><small>COUNTED</small><strong id="count"></strong></div>
+<div><small>MISSED</small><strong id="loss"></strong></div></div>
+<div id="graph" aria-hidden="true"></div>
+<div class="row"><span><span id="led"></span><span id="health"></span></span><small>CANDIDATE B &nbsp; / &nbsp; 100 PULSE LIMIT</small></div>
+</section>
+<p><b>MEASURED IN QEMU</b> &nbsp; These saved 100-pulse trials show what ran after the update.</p>
+<div class="grid"><article><small>P0 &nbsp; / &nbsp; IMMEDIATE</small><h2 id="p0"></h2><p id="a"></p><a id="log0">Open UART log</a></article>
+<article><small>P1 &nbsp; / &nbsp; HEALTH GATE</small><h2 id="p1"></h2><p id="b"></p><a id="log1">Open UART log</a></article></div>
+<footer>Manual input changes only the application model. Boot evidence comes from recorded trials.<a href="../output/pdf/incident-timeline.pdf">Incident timeline</a></footer>
+</main><script>
+const el=id=>document.getElementById(id);
+const evidence={
+ healthy:[2,1,"B served 100","B served 100","Confirmation came before diagnostics.","B passed the isolated test before confirmation."],
+ silent:[17,18,"B served 90","A served 100","B stayed active after the test found two missing pulses.","B failed the test. The next boot restored the known-good release."],
+ delayed:[15,16,"B served 95","B served 95","The first loss occurred on pulse 60.","All 20 test pulses passed. Only the longer service window exposed the fault."]
+};
+function missed(i,mode){return i%10===0 && (mode==="silent" || (mode==="delayed" && i>50))}
+function render(n){
+ const mode=el("fault").value, data=evidence[mode]; let lost=0, test=20;
+ el("graph").replaceChildren();
+ for(let i=1;i<=100;i++){
+   const bad=missed(i,mode), cell=document.createElement("i");
+   if(i<=n){cell.className=bad?"lost":"ok"; if(bad)lost++}
+   if(i<=20 && bad)test--;
+   el("graph").append(cell);
+ }
+ el("sent").textContent=n;el("count").textContent=n-lost;el("loss").textContent=lost;
+ el("one").disabled=n>=100;
+ el("health").textContent="Isolated check   "+test+"/20";
+ el("led").style.background=test===20?"#59d5be":"#fba88b";
+ for(let j=0;j<2;j++){
+   el("p"+j).textContent=data[2+j];el(j?"b":"a").textContent=data[4+j];
+   el("log"+j).href="../evidence/study-01/logs/main-"+String(data[j]).padStart(2,"0")+".log";
+ }
+}
+el("fault").onchange=el("run").onclick=()=>render(100);
+el("clear").onclick=()=>render(0);
+el("one").onclick=()=>render(Math.min(100,Number(el("sent").textContent)+1));
+render(100);
+</script></body></html>

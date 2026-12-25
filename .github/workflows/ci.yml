@@ -16,3 +16,23 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python lab.py demo
+      - run: python observe.py evidence/study-01
+      - run: git diff --exit-code -- evidence/study-01
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: espressif/idf:v5.5.2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Run signed ESP32-C3 smoke tests
+        shell: bash
+        run: |
+          set -eo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          apt-get update
+          apt-get install -y --no-install-recommends libgcrypt20 libglib2.0-0 libpixman-1-0 libsdl2-2.0-0 libslirp0
+          python3 "$IDF_PATH/tools/idf_tools.py" install qemu-riscv32
+          . "$IDF_PATH/export.sh"
+          python -m pip install psutil==7.2.2
+          python build_images.py --smoke
+          python experiment.py smoke artifacts/ci-smoke

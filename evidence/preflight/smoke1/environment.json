@@ -1,0 +1,34 @@
+{
+  "manifest": {
+    "source": "680e19fbf28759c5dfb787e004462997a314d8cbb2c66c00b588f59b3bf1e587",
+    "idf": "30aaf64524299d3bde422ca9a2848090d1bc5d0f",
+    "sha256": {
+      "bootloader": "c36149478fcfe108d57a9ce65f43574b3d29d005023bef40f9bd2e4b8a33594f",
+      "partitions": "4ed1a8d2985dab5b9aa4db714d1c100dfab57b42b06f83539db1a327feccae8b",
+      "otadata": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
+      "A": "f22b8c2ef34a9d259a5f78fb5fa47c57d1b644245e62b45e20f92afbdf26083b",
+      "healthy": "7c671568d5b86d10ca2638c2af2a32b17b659c8420e7b24f119e3c9c9634b13a",
+      "altered": "e48e7cdfd914ebd8316ed845707a4ae3b8cc9aa1710cb6b2807d194dd8b051d6",
+      "wrong": "0edd3b0ee39f4470da7558986d6a4e9460d139e238fbf9df96c3c1ee10272986",
+      "silent": "8392e69456fa49d97e42e87e503c639ad7e0642c6a318de88569eddcb8ddec46",
+      "delayed": "0a0cae0906cd2f56d66668e7162e6d0ca99dcaae43ee5b6afbf052dee766cc35",
+      "older": "0f97db7d3a23010201ebd357f471a112cc2ffd80538cfa3b1a469dcf28c0cb8b",
+      "below": "c929d1fc746d9b06d4114c3e2cdfe3234f662cbba56ff6c7d22d559f49342bd4"
+    }
+  },
+  "base_commit": "195c26803c5adabe06b26c56c496e0de36b99829",
+  "qemu": "QEMU emulator version 9.2.2 (esp_develop_9.2.2_20250817)",
+  "python": "3.12.14",
+  "system": "Windows-11-10.0.26300-SP0",
+  "protocol_sha256": "ebad064ae5a2f29dc748fdc2ebf6a6e9cb423d43b32f7be6103955379e09e116",
+  "mode": "smoke",
+  "scripts": {
+    "experiment.py": "435e438d30def611e9dd3337ef320dc5e816cdaf28451d32a57f65f7373faa35",
+    "emulator.py": "e7d3fd05020b606d42895df9e24b1fbaadf5ba80029a64d93ae94b6c72dd99c1",
+    "observe.py": "af623860dcd21e36915c7d66a6f1aefd110268839cc51da133ffe618939820ae"
+  },
+  "seed": {
+    "flash.bin": "f7bcc1b2aa63f637d4129f9fd3a5bdebe1d1b89777a9bf785c6ad18e25209406",
+    "efuse.bin": "e06b37cb5efcd0b99f6fe0448fe5be746882b1fb7ae31b45e1344414ced05658"
+  }
+}

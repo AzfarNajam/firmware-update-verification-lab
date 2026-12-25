@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "author": "Firmware Update Verification Lab",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-c3-devkitm-1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "pulse", "top": 48, "left": -164, "attrs": { "color": "blue", "label": "Pulse", "key": "P", "bounce": "0" } },
+    { "type": "wokwi-led", "id": "health", "top": 20, "left": 232, "attrs": { "color": "green", "label": "20/20" } },
+    { "type": "wokwi-resistor", "id": "r", "top": 102, "left": 178, "attrs": { "value": "330" } }
+  ],
+  "connections": [
+    ["esp:4", "pulse:1.r", "blue", []],
+    ["pulse:2.r", "esp:GND.1", "black", []],
+    ["esp:5", "r:1", "green", []],
+    ["r:2", "health:A", "green", []],
+    ["health:C", "esp:GND.1", "black", []],
+    ["esp:TX", "$serialMonitor:RX", "", []],
+    ["esp:RX", "$serialMonitor:TX", "", []]
+  ],
+  "serialMonitor": { "display": "always", "newline": "lf" }
+}
