@@ -7,3 +7,9 @@ artifacts/
 .pytest_cache/
 .env*
 *.key
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+*.bin
+*.elf
+*.uart
