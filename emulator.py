@@ -82,12 +82,16 @@ def boot(folder, log, stop, timeout, started):
     """Timestamp complete UART records on the observer's wall clock."""
     import psutil
     cmd = ["qemu-system-riscv32", "-M", "esp32c3", "-no-reboot", "-display", "none", "-monitor", "none",
-           "-serial", "stdio", "-nic", "none", "-drive", f"file={FLASH},if=mtd,format=raw",
+           "-serial", f"file:{log.name}", "-nic", "none", "-drive", f"file={FLASH},if=mtd,format=raw",
            "-drive", f"file={FUSES},if=none,format=raw,id=efuse",
            "-global", "driver=nvram.esp32c3.efuse,property=drive,value=efuse",
            "-global", "driver=timer.esp32c3.timg,property=wdt_disable,value=true"]
     stats = dict(status="timeout", peak_rss=0, cpu_s=0, events_ms=[])
-    with log.open("wb") as stream, subprocess.Popen(cmd, cwd=folder, stdout=stream,
+    # Give the UART its own file so a closed stdin cannot disconnect guest output.
+    # The reader may start before QEMU creates the file.
+    log.write_bytes(b"")
+    diagnostics = log.with_suffix(".qemu")
+    with diagnostics.open("wb") as stream, subprocess.Popen(cmd, cwd=folder, stdout=stream,
             stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL) as p:
         try:
             proc = psutil.Process(p.pid)
@@ -119,6 +123,9 @@ def boot(folder, log, stop, timeout, started):
             if p.poll() is None:
                 p.terminate()
             p.wait(timeout=5)
+    if stats["status"] not in ("ok", "restart"):
+        with log.open("ab") as stream:
+            stream.write(b"\n--- QEMU diagnostics ---\n" + diagnostics.read_bytes()[-4096:])
     missing = sum(line.startswith(b"LAB ") for line in log.read_bytes().splitlines()) - len(stats["events_ms"])
     stats["events_ms"].extend([round(1000 * (time.perf_counter() - started), 2)] * missing)
     return stats

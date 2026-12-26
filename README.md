@@ -22,7 +22,7 @@ flowchart TD
 
 ### Replay the recorded experiment
 
-From the repository root, use Python 3.12 or newer. Offline replay uses only the standard library.
+From the repository root, use Python 3.12 or newer. Offline replay uses only the standard library. The source integrity test also needs Git and a checkout that includes the recorded study commit `d2c8346`.
 
 ```sh
 python observe.py evidence/study-01

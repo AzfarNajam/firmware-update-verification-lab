@@ -1,12 +1,16 @@
+import hashlib
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from freeze import protocol
 from observe import evaluate
 from emulator import preload, sha
 from build_images import source_hash
+from experiment import seed_pair
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDY = ROOT / "evidence/study-01"
@@ -18,10 +22,21 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(source_hash(), env["manifest"]["source"])
         self.assertEqual(sha(ROOT / "protocol.json"), env["protocol_sha256"])
         for script, digest in env["scripts"].items():
-            self.assertEqual(sha(ROOT / script), digest)
+            # The measurement harness can evolve independently of archived results.
+            original = subprocess.check_output(
+                ["git", "show", f"{env['base_commit']}:{script}"], cwd=ROOT)
+            self.assertEqual(hashlib.sha256(original).hexdigest(), digest)
         for case, message in [("07", "Checksum failed"), ("08", "signature verification failed"),
                               ("09", "ESP_ERR_OTA_SMALL_SEC_VER"), ("10", "0.9-older")]:
             self.assertIn(message, (STUDY / f"logs/controls-{case}.log").read_text())
+
+    def test_missing_boot_reports_emulator_status(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "test-seed1.log").write_text("no UART output\n")
+            with patch("experiment.provision"), patch("experiment.launch", return_value={"status": "timeout"}):
+                with self.assertRaisesRegex(RuntimeError, r"No boot event .*status=timeout"):
+                    seed_pair(folder / "seed", folder, "test")
 
     def test_repeats_preserve_original_inputs_and_timeouts(self):
         original = {r["id"]: r for r in map(json.loads, (STUDY / "inventory.jsonl").read_text().splitlines())}

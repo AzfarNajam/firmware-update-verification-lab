@@ -24,7 +24,10 @@ def seed_pair(folder, evidence, prefix):
     for n in (1, 2):
         log = evidence / f"{prefix}-seed{n}.log"
         result = launch(folder, log, "seeded")
-        boot = [v for k, v in parse(log) if k == "boot"][-1]
+        boots = [v for k, v in parse(log) if k == "boot"]
+        if not boots:
+            raise RuntimeError(f"No boot event in {log} (status={result['status']})")
+        boot = boots[-1]
         if (result["status"] != "ok" or boot["build"] != "A" or boot["state"] != "2"
                 or boot["secure"] != "1" or boot["floor"] != "1" or boot["slot"] != "ota_0"
                 or (n == 2 and boot["marker"] != "abcdef01")):
